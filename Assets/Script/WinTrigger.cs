@@ -1,3 +1,4 @@
+using System.Collections;
 ﻿using UnityEngine;
 using TMPro;
 using ArabicSupport;
@@ -56,7 +57,26 @@ public class WinButton : MonoBehaviour
         }
 
         // 4. الانتظار قليلاً لكي تظهر بانل الفوز بعد ما يبدأ الأنيميشن
-        Invoke("ShowWinPanel", 1.5f);
+        if (DungeonStoryPresentation.IsDungeon(gameObject) && winPanel != null && winMessageText != null)
+        {
+            DungeonStoryPresentation.Begin(gameObject);
+            DungeonStoryPresentation.StopPlayer(DungeonStoryPresentation.FindPlayer(gameObject));
+            StartCoroutine(PlayDungeonEnding());
+        }
+        else
+        {
+            Invoke("ShowWinPanel", 1.5f);
+        }
+    }
+
+    private IEnumerator PlayDungeonEnding()
+    {
+        // Allow the existing exit button animation and sound to play first.
+        yield return new WaitForSeconds(1.5f);
+        Time.timeScale = 0f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = false;
+        yield return DungeonStoryPresentation.PlayEnding(winPanel, winMessageText, restartButtonText);
     }
 
     void ShowWinPanel()
@@ -87,6 +107,7 @@ public class WinButton : MonoBehaviour
     // دالة لإعادة تشغيل اللعبة عند الضغط على زر
     public void RestartGame()
     {
+        DungeonStoryPresentation.End(gameObject);
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }

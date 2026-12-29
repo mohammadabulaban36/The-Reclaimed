@@ -1,3 +1,4 @@
+using System.Collections;
 ﻿using UnityEngine;
 using TMPro;
 using ArabicSupport;
@@ -11,6 +12,12 @@ public class IntroManager : MonoBehaviour
 
     void Start()
     {
+        if (DungeonStoryPresentation.IsDungeon(gameObject) && introPanel != null && introText != null)
+        {
+            StartCoroutine(PlayDungeonIntro());
+            return;
+        }
+
         // 1. إظهار اللوحة
         if (introPanel != null) introPanel.SetActive(true);
 
@@ -30,6 +37,27 @@ public class IntroManager : MonoBehaviour
 
         // 4. استخدام Coroutine بدل Invoke لأن Invoke لا يعمل إذا توقف الزمن (ولكن هنا الزمن شغال طبيعي)
         Invoke("HideIntro", displayDuration);
+    }
+
+    private IEnumerator PlayDungeonIntro()
+    {
+        DungeonStoryPresentation.Begin(gameObject);
+        PlayerMovement movement = DungeonStoryPresentation.FindPlayer(gameObject);
+        bool wasEnabled = movement != null && movement.enabled;
+        DungeonStoryPresentation.StopPlayer(movement);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        // Keep the camera alive so the scene is already framed when the
+        // cinematic curtain fades away. The story lock prevents orbit input.
+        yield return DungeonStoryPresentation.PlayIntro(introPanel, introText, displayDuration);
+
+        if (movement != null) movement.enabled = wasEnabled;
+        DungeonStoryPresentation.End(gameObject);
+        // A skip press must not also jump or interact in this same frame.
+        yield return null;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     void HideIntro()

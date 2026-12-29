@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html,body { margin:0; height:100%; overflow:hidden; background:#000 }
+    body { display:grid; place-items:center }
+    canvas { display:block; width:min(100vw,177.777778vh); height:min(100vh,56.25vw); outline:none; touch-action:none }
+    #status { position:fixed; max-width:85%; text-align:center; color:#eedbb3; font:18px Georgia,serif; pointer-events:none }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="0"></canvas>
+  <div id="status" role="status">Loading…</div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const canvas = document.getElementById('unity-canvas');
+    const label = document.getElementById('status');
+    createUnityInstance(canvas, {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: 1
+    }, progress => label.textContent = 'Loading… ' + Math.round(progress * 100) + '%')
+      .then(() => { label.remove(); canvas.focus(); })
+      .catch(error => label.textContent = String(error));
+  </script>
+</body>
+</html>

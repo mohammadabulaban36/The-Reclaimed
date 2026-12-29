@@ -20,6 +20,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
+        if (DungeonStoryPresentation.BlocksPause) return;
         // الضغط على زر ESC لإيقاف اللعبة أو استئنافها
         if (Input.GetKeyDown(KeyCode.Escape))
         {

@@ -35,7 +35,8 @@ public class OpenDoor : MonoBehaviour
                 {
                     if (doorAnimator != null)
                     {
-                        doorAnimator.SetTrigger("Open");
+                        if (!DungeonDoorMotion.TryOpen(this, doorAnimator))
+                            doorAnimator.SetTrigger("Open");
                     }
 
                     if (doorOpenSound != null)
